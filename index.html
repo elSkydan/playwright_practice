@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Auth Demo</title>
+    <style>
+      body { font-family: Arial, sans-serif; max-width: 720px; margin: 2rem auto; }
+      .card { border: 1px solid #ddd; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+      label { display: block; margin-bottom: 0.5rem; }
+      input { width: 100%; padding: 0.5rem; margin-top: 0.25rem; box-sizing: border-box; }
+      button { margin-top: 0.75rem; padding: 0.5rem 1rem; }
+      .message { min-height: 1.5rem; font-weight: 600; margin-top: 0.75rem; }
+    </style>
+  </head>
+  <body>
+    <h1>Authentication Demo</h1>
+
+    <section class="card" aria-label="Registration section">
+      <h2>Registration</h2>
+      <form id="registration-form">
+        <label>
+          Username
+          <input data-testid="register-username" name="username" type="text" />
+        </label>
+        <label>
+          Email
+          <input data-testid="register-email" name="email" type="email" />
+        </label>
+        <label>
+          Password
+          <input data-testid="register-password" name="password" type="password" />
+        </label>
+        <label>
+          Confirm Password
+          <input data-testid="register-confirm-password" name="confirmPassword" type="password" />
+        </label>
+        <button data-testid="register-submit" type="submit">Register</button>
+      </form>
+      <div class="message" role="alert" data-testid="register-message"></div>
+    </section>
+
+    <section class="card" aria-label="Login section">
+      <h2>Login</h2>
+      <form id="login-form">
+        <label>
+          Email
+          <input data-testid="login-email" name="email" type="email" />
+        </label>
+        <label>
+          Password
+          <input data-testid="login-password" name="password" type="password" />
+        </label>
+        <button data-testid="login-submit" type="submit">Login</button>
+      </form>
+      <div class="message" role="alert" data-testid="login-message"></div>
+    </section>
+
+    <script>
+      const users = new Map();
+
+      const registerForm = document.getElementById('registration-form');
+      const loginForm = document.getElementById('login-form');
+      const registerMessage = document.querySelector('[data-testid="register-message"]');
+      const loginMessage = document.querySelector('[data-testid="login-message"]');
+
+      const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+      registerForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+
+        const formData = new FormData(registerForm);
+        const username = String(formData.get('username') || '').trim();
+        const email = String(formData.get('email') || '').trim().toLowerCase();
+        const password = String(formData.get('password') || '');
+        const confirmPassword = String(formData.get('confirmPassword') || '');
+
+        if (!username || !email || !password || !confirmPassword) {
+          registerMessage.textContent = 'All registration fields are required.';
+          return;
+        }
+
+        if (!isValidEmail(email)) {
+          registerMessage.textContent = 'Please enter a valid email format.';
+          return;
+        }
+
+        if (password.length < 6) {
+          registerMessage.textContent = 'Password must be at least 6 characters long.';
+          return;
+        }
+
+        if (password !== confirmPassword) {
+          registerMessage.textContent = 'Password and confirmation do not match.';
+          return;
+        }
+
+        if (users.has(email)) {
+          registerMessage.textContent = 'An account with this email already exists.';
+          return;
+        }
+
+        users.set(email, { username, password });
+        registerMessage.textContent = 'Registration successful.';
+        registerForm.reset();
+      });
+
+      loginForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+
+        const formData = new FormData(loginForm);
+        const email = String(formData.get('email') || '').trim().toLowerCase();
+        const password = String(formData.get('password') || '');
+
+        if (!email || !password) {
+          loginMessage.textContent = 'Email and password are required.';
+          return;
+        }
+
+        const existingUser = users.get(email);
+        if (!existingUser || existingUser.password !== password) {
+          loginMessage.textContent = 'Invalid email or password.';
+          return;
+        }
+
+        loginMessage.textContent = `Login successful. Welcome, ${existingUser.username}!`;
+      });
+    </script>
+  </body>
+</html>
